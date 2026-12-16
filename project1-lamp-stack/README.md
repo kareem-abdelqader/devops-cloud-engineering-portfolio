@@ -6,6 +6,8 @@ A Linux web server lab on AWS EC2 hosting three static virtual hosts and a PHP e
 
 ## Architecture
 
+![Project 1 architecture](docs/architecture.svg)
+
 ```text
 Internet
    |

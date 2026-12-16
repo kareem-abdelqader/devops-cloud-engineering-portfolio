@@ -1,63 +1,75 @@
-# Project 2: MySQL Source/Replica Replication + Backups
+# Project 2 — MySQL Source/Replica Replication and Backup Automation
 
-## Architecture
+**Status: Completed and mentor-reviewed.**
+
+This file is a concise implementation reference. The project overview, architecture, validation, and lessons learned are documented in [README.md](../README.md).
+
+## Logical Architecture
 
 ```text
-                         Internet
-                            |
-                       [ Admin PC ]
-                            |
-            SSH (22) + HTTP (80) from My IP only
-                            |
-     +----------------------+------------------------+
-     |              AWS Default VPC                  |
-     |              Subnet 172.31.32.0/20            |
-     |                                               |
-     |   +-------------------------------------+     |
-     |   | app-source (172.31.47.119)          |     |
-     |   |  - Apache + PHP (app)               |     |
-     |   |  - MySQL SOURCE                     |     |
-     |   |    server_id    = 1                 |     |
-     |   |    bind-address = 127.0.0.1,        |     |
-     |   |                   172.31.47.119     |     |
-     |   +-------------------------------------+     |
-     |        ^                      |               |
-     |        | 3306                 | 3306          |
-     |        | Replication          | App reads     |
-     |        | (replica pulls       | (PHP SELECT)  |
-     |        |  binlog)             v               |
-     |   +-------------------------------------+     |
-     |   | mysql-replica (172.31.35.105)       |     |
-     |   |  - MySQL REPLICA only               |     |
-     |   |    server_id    = 2                 |     |
-     |   |    bind-address = 172.31.35.105     |     |
-     |   +-------------------------------------+     |
-     +-----------------------------------------------+
+Browser
+  |
+  v
+Apache + PHP application (Source host)
+  |                         |
+  | writes                  | reads
+  v                         v
+MySQL Source  ---------->  MySQL Replica
+ server_id=1   async       server_id=2
+ binary log    replication read_only + super_read_only
+
+Source backup workflow:
+Cron -> Bash backup script -> mysqldump -> gzip -> validation
+                                      -> retention -> log
+
+Python utilities:
+backup verification -> structured audit log
+compressed SQL inspection -> read-only text inspection
 ```
 
-## Servers
+## Lab Components
 
-| Server        | Role                        | Private IP    |
-|---------------|-----------------------------|---------------|
-| app-source    | Apache + PHP + MySQL Source | 172.31.47.119 |
-| mysql-replica | MySQL Replica               | 172.31.35.105 |
+| Component | Responsibility |
+|---|---|
+| Application host | Apache, PHP application, MySQL Source |
+| Replica host | MySQL Replica |
+| Replication account | Dedicated account with replication privilege |
+| Application writer | INSERT, UPDATE, DELETE on Source |
+| Application reader | SELECT only on Replica |
+| Bash backup script | Dump, compression, integrity checks, retention, logging |
+| Cron | Runs backup job every six hours |
+| Python | Backup validation, audit logging, compressed dump inspection |
 
-## Required Ports
+The original lab used private RFC1918 addresses. They are intentionally omitted here because they are environment-specific and are not required to understand the design.
 
-| From          | To            | Port | Purpose                   |
-|---------------|---------------|------|---------------------------|
-| My IP         | app-source    | 22   | SSH                       |
-| My IP         | app-source    | 80   | HTTP                      |
-| My IP         | mysql-replica | 22   | SSH                       |
-| mysql-replica | app-source    | 3306 | Replication (pull binlog) |
-| app-source    | mysql-replica | 3306 | App reads (PHP SELECT)    |
+## Required Network Paths
 
-## Test Plan
+| Source | Destination | Port | Purpose |
+|---|---|---:|---|
+| Administrator's approved IP | Application host | 22 | SSH administration |
+| Approved client path | Application host | 80 | HTTP application access |
+| Replica host | Source host | 3306 | Replica pulls binary log events |
+| Application host | Replica host | 3306 | PHP read queries |
 
-| # | Test Case | How to Test | Expected Result |
-|---|-----------|-------------|-----------------|
-| 1 | Replication Health | Check replica status (`SHOW REPLICA STATUS\G`) | `IO = Yes`, `SQL = Yes`, no errors, lag ≈ 0 |
-| 2 | Data Replication | `INSERT` on Source, `SELECT` on Replica | Row appears within seconds |
-| 3 | Read/Write Split | Stop replication, then add a new employee from the web page | Employee saved in Source, **not visible** on the page until replication starts again |
-| 4 | Security | Run `nc` from local machine to port `3306` on both servers | Connection `Timeout` on both servers |
-| 5 | Backup + Restore | Take a backup, delete a test row, then restore | Deleted row is restored |
+Restrict database port access to the required private hosts. Do not expose MySQL publicly.
+
+## Completed Validation
+
+- Replica IO and SQL threads checked.
+- Source changes verified on the Replica.
+- Application writes routed to Source and reads routed to Replica.
+- Reader permissions restricted to SELECT.
+- Replica configured as read-only and super-read-only.
+- Backup creation and gzip integrity validation tested.
+- Backup restored into an isolated test database and sample records checked.
+- Python backup verifier tested with missing, empty, and valid backup-file cases.
+- Audit log verified for INFO, WARNING, and ERROR events.
+- Replica outage simulated; application read failure and recovery behavior observed.
+
+## Operational Limitation
+
+Replication is asynchronous. Automatic failover and automatic read fallback are not implemented. When the Replica database is unavailable, the application's read path fails; this behavior was tested and documented.
+
+## Historical Lab Notes
+
+This document intentionally avoids preserving old test instructions that suggested changing replication state or deleting data as routine validation. Use isolated test data and a separate restore database for destructive recovery exercises.

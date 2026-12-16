@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700" viewBox="0 0 1200 700">
+<rect width="1200" height="700" fill="#f7f9fc"/>
+<text x="600" y="48" text-anchor="middle" font-family="Arial" font-size="30" font-weight="bold" fill="#172b4d">Secure LAMP Stack on AWS EC2</text>
+<rect x="70" y="105" width="1060" height="525" rx="20" fill="#eaf1fb" stroke="#4976b8" stroke-width="2"/>
+<text x="100" y="145" font-family="Arial" font-size="22" font-weight="bold" fill="#17365d">AWS EC2 — Ubuntu</text>
+<rect x="110" y="185" width="230" height="100" rx="12" fill="#fff" stroke="#d69a37" stroke-width="3"/>
+<text x="225" y="223" text-anchor="middle" font-family="Arial" font-size="21" font-weight="bold" fill="#80520d">Internet</text>
+<text x="225" y="252" text-anchor="middle" font-family="Arial" font-size="15" fill="#634">HTTP request</text>
+<rect x="420" y="170" width="300" height="130" rx="12" fill="#fff" stroke="#3973ac" stroke-width="3"/>
+<text x="570" y="208" text-anchor="middle" font-family="Arial" font-size="22" font-weight="bold" fill="#17365d">Security Group</text>
+<text x="570" y="239" text-anchor="middle" font-family="Arial" font-size="16" fill="#334">UFW host firewall</text>
+<text x="570" y="266" text-anchor="middle" font-family="Arial" font-size="15" fill="#334">Allow only required inbound paths</text>
+<path d="M340 235 H420" stroke="#34495e" stroke-width="4"/><path d="M408 225 L420 235 L408 245" stroke="#34495e" stroke-width="4" fill="none"/>
+<rect x="820" y="170" width="260" height="130" rx="12" fill="#fff" stroke="#3973ac" stroke-width="3"/>
+<text x="950" y="208" text-anchor="middle" font-family="Arial" font-size="22" font-weight="bold" fill="#17365d">Apache :80</text>
+<text x="950" y="239" text-anchor="middle" font-family="Arial" font-size="15" fill="#334">Name-based virtual hosts</text>
+<text x="950" y="265" text-anchor="middle" font-family="Arial" font-size="15" fill="#334">Static sites + app proxy</text>
+<path d="M720 235 H820" stroke="#34495e" stroke-width="4"/><path d="M808 225 L820 235 L808 245" stroke="#34495e" stroke-width="4" fill="none"/>
+<rect x="740" y="390" width="300" height="110" rx="12" fill="#fff" stroke="#8b62b4" stroke-width="3"/>
+<text x="890" y="430" text-anchor="middle" font-family="Arial" font-size="21" font-weight="bold" fill="#62418a">Apache Backend</text>
+<text x="890" y="461" text-anchor="middle" font-family="Arial" font-size="16" fill="#334">127.0.0.1:8080</text>
+<text x="890" y="483" text-anchor="middle" font-family="Arial" font-size="14" fill="#334">PHP application</text>
+<path d="M950 300 V390" stroke="#8b62b4" stroke-width="4"/><path d="M940 378 L950 390 L960 378" stroke="#8b62b4" stroke-width="4" fill="none"/>
+<rect x="300" y="390" width="290" height="110" rx="12" fill="#fff" stroke="#24865b" stroke-width="3"/>
+<text x="445" y="430" text-anchor="middle" font-family="Arial" font-size="21" font-weight="bold" fill="#17613f">MySQL</text>
+<text x="445" y="461" text-anchor="middle" font-family="Arial" font-size="16" fill="#334">127.0.0.1:3306</text>
+<text x="445" y="483" text-anchor="middle" font-family="Arial" font-size="14" fill="#334">Restricted application account</text>
+<path d="M740 445 H590" stroke="#24865b" stroke-width="4"/><path d="M602 435 L590 445 L602 455" stroke="#24865b" stroke-width="4" fill="none"/>
+<rect x="300" y="545" width="740" height="55" rx="10" fill="#fff3df" stroke="#d69a37" stroke-width="2"/>
+<text x="670" y="579" text-anchor="middle" font-family="Arial" font-size="17" fill="#634">Runtime database configuration is stored outside the web document root.</text>
+</svg>

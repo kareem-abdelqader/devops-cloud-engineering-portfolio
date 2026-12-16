@@ -44,6 +44,10 @@ Backup verifier -> INFO / WARNING / ERROR audit log
 Backup reader   -> inspect compressed SQL dump (read-only)
 ```
 
+## Architecture Diagram
+
+![Project 2 architecture](docs/architecture.svg)
+
 ## Environment
 
 | Component | Role |

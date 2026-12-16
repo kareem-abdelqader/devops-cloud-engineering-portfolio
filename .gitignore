@@ -36,3 +36,6 @@ htmlcov/
 Thumbs.db
 .vscode/
 .idea/
+
+# Generated exercise reports
+python/replication-report.json

@@ -1,0 +1,9 @@
+# Replica server (mysql-replica) - example replication settings
+# Replace the example address with the Replica private address in your lab.
+
+[mysqld]
+bind-address      = 10.0.0.20
+mysqlx-bind-address = 127.0.0.1
+server_id         = 2
+read_only         = ON
+super_read_only   = ON

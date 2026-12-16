@@ -48,7 +48,7 @@ The Python exercises support the projects and build practical scripting skills, 
 - Backup verification and audit logging.
 - Reading compressed SQL backup content for inspection.
 
-[Explore Python exercises →](python/)
+[Explore Python exercises →](python/README.md)
 
 ## Technical Skills Demonstrated
 
@@ -65,10 +65,19 @@ The Python exercises support the projects and build practical scripting skills, 
 ```text
 devops-cloud-engineering-portfolio/
 ├── project2-mysql-replication/   # Featured: replication and backup automation
+│   ├── docs/                     # Architecture and implementation notes
+│   └── source/                   # Sanitized MySQL configuration examples
 ├── project1-lamp-stack/          # Secure LAMP application on AWS
-├── python/                       # Python practice and DevOps scripts
+│   └── docs/                     # Architecture diagram
+├── python/                       # Python exercises and guide
+├── SECURITY.md                   # Secret handling and safe-use policy
+├── .gitignore
 └── README.md
 ```
+
+## Security and Reproducibility
+
+See [SECURITY.md](SECURITY.md) for secret-handling and safe-use guidance. Configuration examples use placeholders; never commit live credentials, private keys, database dumps, or personal data.
 
 ## Engineering Approach
 

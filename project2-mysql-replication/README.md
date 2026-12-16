@@ -166,6 +166,14 @@ The project was reviewed and demonstrated to a mentor. The completed checks incl
 
 The implementation and tests were demonstrated to the mentor. The current repository does not yet contain the original screenshots or all final executable Bash/Python/PHP artifacts. Those exact reviewed files should be added from the project workspace; do not substitute newly invented scripts or fabricated screenshots. Never add credentials, real backup archives, or personal data.
 
+## Published Automation and Python Examples
+
+- [Bash backup script template](scripts/mysql_backup.sh.example) — uses a protected MySQL option file, compression, validation, retention, and logging.
+- [Python backup verifier](../python/verify_backup.py) — file existence, size, modification time, and audit logging.
+- [Mock replication health check](../python/project2_replication_health.py) and [JSON report exercise](../python/project2_json_report.py).
+
+These are sanitized reference versions and should not be confused with the original scripts executed on the EC2 instances.
+
 ## Repository Contents
 
 ```text
@@ -178,7 +186,7 @@ project2-mysql-replication/
     └── repl-user.example.sql
 ```
 
-The repository currently includes the architecture, sanitized MySQL configuration examples, replication-account SQL template, and project documentation. The final mentor-reviewed backup script, Python verifier/audit utilities, PHP read/write split implementation, and genuine screenshots still need to be committed from the original project workspace. Their absence from this repository is a packaging gap, not an unfinished lab implementation.
+The repository includes sanitized MySQL configuration examples, a Bash backup reference template, Python replication-status/JSON exercises, and a Python backup verifier with audit logging. These are portfolio-ready reference implementations; the original server-side Bash/PHP files and genuine terminal/browser screenshots are not included here. The lab itself was completed and mentor-reviewed; this remaining gap is about publishing the exact original evidence and files, not completing the lab.
 
 ## Lessons Learned
 

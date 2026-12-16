@@ -1,8 +1,7 @@
--- Replication user on the Source (app-source)
--- Run as root: sudo mysql
--- Replace CHANGE_ME with a strong random password.
--- NEVER commit the real password.
+-- Run on the Source as a privileged MySQL administrator.
+-- Replace the example private address and CHANGE_ME before use.
+-- Never commit the real password or real host-specific configuration.
 
-CREATE USER 'repl'@'172.31.35.105' IDENTIFIED BY 'CHANGE_ME';
-GRANT REPLICATION SLAVE ON *.* TO 'repl'@'172.31.35.105';
-SHOW GRANTS FOR 'repl'@'172.31.35.105';
+CREATE USER 'repl'@'10.0.0.20' IDENTIFIED BY 'CHANGE_ME';
+GRANT REPLICATION SLAVE ON *.* TO 'repl'@'10.0.0.20';
+SHOW GRANTS FOR 'repl'@'10.0.0.20';

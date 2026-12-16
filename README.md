@@ -1,53 +1,78 @@
 # DevOps & Cloud Engineering Portfolio
 
-Hands-on DevOps and Cloud Engineering projects focused on building, securing, automating, and managing real-world infrastructure.
+Hands-on infrastructure, Linux, cloud, automation, security, and database reliability projects.
 
-This repository documents practical projects, technical implementations, testing, troubleshooting, and continuous learning.
+This portfolio highlights two completed, mentor-reviewed projects and a practical Python track. Project 2 is featured first because it demonstrates database reliability, replication, backup automation, and operational verification.
 
-## Projects
+## ⭐ Featured Project — Project 2
 
-| # | Project | Status |
-|---|---|---|
-| 1 | [Secure LAMP Stack on AWS EC2](project1-lamp-stack/) | Completed |
-| 2 | [MySQL Master–Replica Replication & Backup Automation](project2-mysql-replication/) | In Progress |
+### [MySQL Primary–Replica Replication & Backup Automation](project2-mysql-replication/)
 
-## Python Practice Track
+**Completed · Mentor-reviewed**
 
-Practical Python exercises focused on DevOps automation, file handling, logging, validation, and system operations.
+A two-node MySQL architecture with an application-layer read/write split, asynchronous replication, scheduled backups, restore verification, and Python audit tooling.
 
-Explore the [Python directory](python/).
+- MySQL Source and Replica with separate server IDs and replication threads.
+- PHP application using the Source for writes and the Replica for reads.
+- Least-privilege database accounts and a read-only Replica.
+- Bash backup automation using `mysqldump`, compression, validation, retention, and logging.
+- Six-hour Cron schedule and a tested restore into a separate test database.
+- Python backup verification, structured logging, and backup-file inspection.
+- Failure simulation and documented operational limitations.
 
-## Technical Focus
+[Open Project 2 documentation →](project2-mysql-replication/)
 
-- Cloud Infrastructure – AWS
-- Linux System Administration
-- Web Server Configuration – Apache
-- Database Administration – MySQL
-- Infrastructure Security
-- Bash & Python Automation
-- Database Replication and Backup Strategies
-- Git & GitHub
+## Project 1 — Secure LAMP Stack on AWS EC2
 
-## Repository Structure
+**Completed · Mentor-reviewed**
+
+A secured Linux web application stack using Apache, PHP, and MySQL on AWS EC2.
+
+- Apache virtual hosts and reverse proxy to a localhost-only backend.
+- PHP CRUD application using PDO prepared statements.
+- Output escaping and server-side input validation.
+- MySQL least-privilege access.
+- Layered network controls using AWS Security Groups, UFW, and service binding.
+- Application configuration kept outside the web document root.
+
+[Open Project 1 documentation →](project1-lamp-stack/)
+
+## Python DevOps Practice
+
+The Python exercises support the projects and build practical scripting skills, including:
+
+- Input validation and exception handling.
+- File handling and log parsing.
+- Linux/system inventory.
+- JSON processing and reporting.
+- Backup verification and audit logging.
+- Reading compressed SQL backup content for inspection.
+
+[Explore Python exercises →](python/)
+
+## Technical Skills Demonstrated
+
+- **Cloud:** AWS EC2, VPC, Security Groups
+- **Linux:** Ubuntu, services, permissions, UFW, Cron
+- **Web:** Apache, PHP, reverse proxy, PDO
+- **Databases:** MySQL, replication, backup and restore
+- **Automation:** Bash, Python
+- **Infrastructure as Code:** Terraform
+- **Version Control:** Git, GitHub
+
+## Repository Layout
 
 ```text
 devops-cloud-engineering-portfolio/
-│
-├── project1-lamp-stack/
-│
-├── project2-mysql-replication/
-│
-├── python/
-│
-├── .gitignore
-│
+├── project2-mysql-replication/   # Featured: replication and backup automation
+├── project1-lamp-stack/          # Secure LAMP application on AWS
+├── python/                       # Python practice and DevOps scripts
 └── README.md
 ```
 
-## Project Documentation
+## Engineering Approach
 
-Each project includes its own documentation, architecture, implementation details, configuration examples, and verification steps.
+Each project documents its architecture, implementation decisions, security controls, validation, troubleshooting, and known limitations. Credentials, private keys, live configuration secrets, and real backup files must never be committed.
 
 ---
-
-**Focus:** Practical implementation, security, automation, reliability, and continuous improvement.
+**Focus:** practical engineering, secure defaults, automation, reliability, and clear technical documentation.

@@ -48,6 +48,8 @@ Backup reader   -> inspect compressed SQL dump (read-only)
 
 ![Project 2 architecture](docs/architecture.svg)
 
+Sanitized configuration examples: [Source](source/mysqld-replication.cnf), [Replica](source/mysqld-replica.example.cnf), and [replication account SQL](source/repl-user.example.sql).
+
 ## Environment
 
 | Component | Role |
@@ -162,7 +164,7 @@ The project was reviewed and demonstrated to a mentor. The completed checks incl
 - Audit logging: INFO, WARNING, and ERROR events confirmed.
 - Failure simulation: Replica outage behavior observed and documented.
 
-Screenshots and sanitized evidence should be placed in `screenshots/` when available. Do not add credentials, real backup archives, or personal data.
+The implementation and tests were demonstrated to the mentor. The current repository does not yet contain the original screenshots or all final executable Bash/Python/PHP artifacts. Those exact reviewed files should be added from the project workspace; do not substitute newly invented scripts or fabricated screenshots. Never add credentials, real backup archives, or personal data.
 
 ## Repository Contents
 
@@ -176,7 +178,7 @@ project2-mysql-replication/
     └── repl-user.example.sql
 ```
 
-The current repository contains only the project files that have been committed so far. Add the final sanitized Bash/Python scripts, Replica configuration example, PHP read/write split example, architecture images, and screenshots as separate files after reviewing them for secrets and environment-specific values.
+The repository currently includes the architecture, sanitized MySQL configuration examples, replication-account SQL template, and project documentation. The final mentor-reviewed backup script, Python verifier/audit utilities, PHP read/write split implementation, and genuine screenshots still need to be committed from the original project workspace. Their absence from this repository is a packaging gap, not an unfinished lab implementation.
 
 ## Lessons Learned
 

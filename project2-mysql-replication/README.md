@@ -62,8 +62,7 @@ Sanitized configuration examples: [Source](source/mysqld-replication.cnf), [Repl
 | Python 3 | Backup validation, audit logging, and SQL dump inspection |
 
 Private addresses used during the lab:
-- Source: `172.31.47.119`
-- Replica: `172.31.35.105`
+- Source and Replica addresses are environment-specific private IPs; use your own private addresses when recreating the lab.
 
 These are lab addresses and may change if the instances are recreated.
 

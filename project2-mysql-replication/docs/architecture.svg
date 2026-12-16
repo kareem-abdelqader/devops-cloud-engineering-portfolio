@@ -22,9 +22,9 @@
 <text x="965" y="520" text-anchor="middle" font-family="Arial" font-size="16" fill="#334">read_only / SELECT</text>
 <path d="M610 310 V490 H840" stroke="#8b62b4" stroke-width="4" fill="none"/><path d="M828 480 L840 490 L828 500" stroke="#8b62b4" stroke-width="4" fill="none"/>
 <text x="710" y="477" text-anchor="middle" font-family="Arial" font-size="15" fill="#62418a">READ</text>
-<path d="M965 315 V425" stroke="#d17a22" stroke-width="4" fill="none"/><path d="M955 413 L965 425 L975 413" stroke="#d17a22" stroke-width="4" fill="none"/>
-<text x="980" y="378" font-family="Arial" font-size="15" fill="#9b5715">Binary Log → IO Thread</text>
-<text x="980" y="398" font-family="Arial" font-size="15" fill="#9b5715">→ Relay Log → SQL Thread</text>
+<path d="M965 425 V315" stroke="#d17a22" stroke-width="4" fill="none"/><path d="M955 327 L965 315 L975 327" stroke="#d17a22" stroke-width="4" fill="none"/>
+<text x="980" y="378" font-family="Arial" font-size="15" fill="#9b5715">Replica IO Thread pulls</text>
+<text x="980" y="398" font-family="Arial" font-size="15" fill="#9b5715">Source Binary Log → Relay Log → SQL Thread</text>
 <rect x="100" y="600" width="990" height="70" rx="12" fill="#fff3df" stroke="#d69a37" stroke-width="2"/>
 <text x="595" y="628" text-anchor="middle" font-family="Arial" font-size="20" font-weight="bold" fill="#80520d">Operational note</text>
 <text x="595" y="653" text-anchor="middle" font-family="Arial" font-size="16" fill="#634">Asynchronous replication; automatic failover / read fallback is not implemented.</text>

@@ -2,6 +2,7 @@
 # Reference template for the Project 2 MySQL backup workflow.
 # Configure /root/.my.cnf with credentials and chmod 600 before use.
 set -Eeuo pipefail
+umask 077
 
 DB_NAME="app_db"
 BACKUP_DIR="/var/backups/mysql"

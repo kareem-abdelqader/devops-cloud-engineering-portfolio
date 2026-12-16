@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+# Reference template for the Project 2 MySQL backup workflow.
+# Configure /root/.my.cnf with credentials and chmod 600 before use.
+set -Eeuo pipefail
+
+DB_NAME="app_db"
+BACKUP_DIR="/var/backups/mysql"
+LOG_FILE="/var/log/mysql_backup.log"
+RETENTION_DAYS=7
+TIMESTAMP="$(date +'%Y-%m-%d_%H-%M-%S')"
+FINAL_FILE="$BACKUP_DIR/${DB_NAME}_${TIMESTAMP}.sql.gz"
+TEMP_FILE="$FINAL_FILE.tmp"
+
+log() {
+    printf '[%s] %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$*" | tee -a "$LOG_FILE"
+}
+
+cleanup() {
+    [[ -f "$TEMP_FILE" ]] && rm -f "$TEMP_FILE"
+}
+trap cleanup EXIT
+
+if [[ "$EUID" -ne 0 ]]; then
+    echo "Run this script as root." >&2
+    exit 1
+fi
+
+install -d -o root -g root -m 700 "$BACKUP_DIR"
+touch "$LOG_FILE"
+chmod 600 "$LOG_FILE"
+
+log "Starting backup for database: $DB_NAME"
+
+if ! mysqldump --defaults-extra-file=/root/.my.cnf \
+    --single-transaction --routines --triggers "$DB_NAME" | gzip -c > "$TEMP_FILE"; then
+    log "ERROR: mysqldump or gzip failed."
+    exit 1
+fi
+
+if [[ ! -s "$TEMP_FILE" ]]; then
+    log "ERROR: backup output is missing or empty."
+    exit 1
+fi
+
+if ! gzip -t "$TEMP_FILE"; then
+    log "ERROR: gzip integrity check failed."
+    exit 1
+fi
+
+chmod 600 "$TEMP_FILE"
+mv "$TEMP_FILE" "$FINAL_FILE"
+log "SUCCESS: created and validated $FINAL_FILE"
+
+find "$BACKUP_DIR" -type f -name "${DB_NAME}_*.sql.gz" \
+    -mtime +"$RETENTION_DAYS" -print -delete |
+    while IFS= read -r old_file; do
+        log "RETENTION: removed $old_file"
+    done
+
+log "Backup workflow completed."

@@ -1,9 +1,38 @@
-# Python
-.venv/
-__pycache__/
-
-# Secrets - NEVER commit these
-config.php
-*.pem
+# Environment and secrets
 .env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa
+id_ed25519
+config.php
+**/config.local.php
+**/secrets/
+**/credentials/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Local logs and database dumps
+*.log
+*.sql.gz
+*.dump
+*.bak
+*.swp
 *~
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

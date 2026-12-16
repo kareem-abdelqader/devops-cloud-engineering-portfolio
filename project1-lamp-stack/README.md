@@ -1,141 +1,105 @@
-# Project 1 - Secure LAMP Stack on AWS EC2
+# Project 1 — Secure LAMP Stack on AWS EC2
 
-A Linux server on AWS EC2 hosting two static websites and a PHP CRUD app
-backed by MySQL, behind an Apache reverse proxy, with layered security.
+**Status: Completed · Mentor-reviewed**
+
+A Linux web server lab on AWS EC2 hosting three static virtual hosts and a PHP employee application backed by MySQL. Apache serves public HTTP traffic and proxies the application to a backend listener bound to loopback.
 
 ## Architecture
 
-```
+```text
 Internet
-   |  [Layer 1] AWS Security Group: only my IP, ports 22 + 80
-   |  [Layer 2] UFW firewall: only 22 + 80, default deny incoming
+   |
+   |  AWS Security Group + UFW (restricted inbound access)
    v
-Apache :80 -- site1.test / site2.test / site3.test   (static HTML)
-           -- app.test  (reverse proxy, no DocumentRoot)
-                  |
-                  v
-           Apache 127.0.0.1:8080  (PHP backend, internal only)
-                  |  reads /var/www/app_config/config.php (640, ubuntu:www-data)
-                  v
-           MySQL 127.0.0.1:3306   (user kemo: CRUD only on app_db)
+Apache :80
+   |-- site1.test  -> static site
+   |-- site2.test  -> static site
+   |-- site3.test  -> static site
+   |-- app.test    -> reverse proxy
+                       |
+                       v
+                Apache 127.0.0.1:8080
+                       |
+                       v
+                PHP + PDO application
+                       |
+                       v
+                MySQL 127.0.0.1:3306
 ```
 
-## Tech Stack
+## Technology
 
-| Component | Tool |
+| Layer | Technology |
 |---|---|
-| Cloud | AWS EC2 (Ubuntu 26.04 LTS, t3.micro, eu-north-1) |
-| Web server | Apache 2.4 (Name-based Virtual Hosts + mod_proxy) |
-| App | PHP 8.5 with PDO |
+| Cloud | AWS EC2 |
+| Operating system | Ubuntu |
+| Web server | Apache 2.4 |
+| Application | PHP with PDO |
 | Database | MySQL 8.4 |
-| Firewall | AWS Security Group + UFW |
+| Network controls | AWS Security Group and UFW |
 
-## Security
+## Implemented Features
 
-| Threat | Protection |
+- Apache name-based virtual hosts for three static sites and the application.
+- Reverse proxy from the public application virtual host to a backend bound to loopback.
+- PHP employee demo supporting record creation, listing, and deletion.
+- PDO prepared statements for database operations.
+- HTML output escaping with `htmlspecialchars()`.
+- Server-side validation for required fields and record identifiers.
+- Database configuration stored outside the web document root.
+- Example SQL grants limited to the application database.
+- Layered inbound network restrictions.
+
+> Scope note: the committed PHP example currently implements create, read, and delete operations. It does not show an update operation, so this documentation does not describe it as full CRUD.
+
+## Security Controls
+
+| Risk | Control |
 |---|---|
-| Public access to DB / backend | Security Group + UFW + bind to 127.0.0.1 |
-| DB password leak | Config file outside DocumentRoot, mode 640, not in Git |
-| Over-privileged DB user | `kemo` has only SELECT/INSERT/UPDATE/DELETE on `app_db` |
-| SQL Injection | Prepared statements (`prepare` + `execute` with `?`) |
-| XSS | `htmlspecialchars()` on all output |
-| Invalid input | Server-side validation + `(int)` cast for IDs |
-| Low memory (1 GB RAM) | 1 GB swap file, persisted in `/etc/fstab` |
+| Public database/backend exposure | Loopback binding, AWS Security Group, UFW |
+| SQL injection | PDO prepared statements |
+| Stored/reflected HTML injection | Escaped output |
+| Excessive database permissions | Dedicated database user with limited grants |
+| Credential exposure through web root | Runtime configuration stored outside DocumentRoot |
+| Accidental credential commit | Example configuration only; real config ignored by Git |
 
 ## Repository Structure
 
-```
+```text
 project1-lamp-stack/
-├── apache/        # Virtual host configs + ports.conf
-├── web/           # site1, site2, site3 (HTML) + app (PHP)
-├── db/            # schema.sql + users.example.sql
-└── app_config/    # config.example.php (no real secrets)
+├── apache/        # Virtual host and listener configuration
+├── app_config/    # Sanitized config example only
+├── db/            # Schema and example database grants
+└── web/           # Static sites and PHP application
 ```
 
-## How to Recreate
+## Recreate the Lab
 
-1. Launch an Ubuntu EC2 instance. Security Group: allow 22 and 80 from your IP only.
+1. Create an Ubuntu EC2 instance and restrict inbound rules to the required administrator/client addresses.
+2. Install Apache, MySQL, PHP, and the PHP MySQL extension.
+3. Create the application database and table using the supplied SQL examples.
+4. Replace `CHANGE_ME` in the example SQL/configuration locally; never commit real credentials.
+5. Place the runtime PHP configuration outside the Apache DocumentRoot with restrictive ownership and permissions.
+6. Install the Apache virtual host configuration, enable the required proxy modules, and run `apache2ctl configtest` before reloading Apache.
+7. Enable UFW only after confirming the SSH allow rule, to avoid locking yourself out.
+8. Map the example hostnames locally for testing.
 
-2. Install packages:
-   ```bash
-   sudo apt update
-   sudo apt install -y apache2 mysql-server php libapache2-mod-php php-mysql
-   ```
+### Important SQL Safety Warning
 
-3. Add swap:
-   ```bash
-   sudo fallocate -l 1G /swapfile
-   sudo chmod 600 /swapfile
-   sudo mkswap /swapfile
-   sudo swapon /swapfile
-   echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
-   ```
-
-4. Database (edit the password in `users.example.sql` first):
-   ```bash
-   sudo mysql < db/users.example.sql
-   sudo mysql app_db < db/schema.sql
-   ```
-
-5. Secure config:
-   ```bash
-   sudo mkdir /var/www/app_config
-   sudo cp app_config/config.example.php /var/www/app_config/config.php
-   sudo nano /var/www/app_config/config.php      # set the real password
-   sudo chown -R ubuntu:www-data /var/www/app_config
-   sudo chmod 750 /var/www/app_config
-   sudo chmod 640 /var/www/app_config/config.php
-   ```
-
-6. Web files and Apache:
-   ```bash
-   sudo cp -r web/* /var/www/
-   sudo cp apache/*.conf /etc/apache2/sites-available/
-   sudo mv /etc/apache2/sites-available/ports.conf /etc/apache2/ports.conf
-   sudo a2enmod proxy proxy_http
-   sudo a2ensite site1 site2 site3 app app-proxy
-   sudo apache2ctl configtest
-   sudo systemctl restart apache2
-   ```
-
-7. Firewall:
-   ```bash
-   sudo ufw allow OpenSSH
-   sudo ufw allow 80/tcp
-   sudo ufw enable
-   ```
-
-8. On your local machine, add to `/etc/hosts`:
-   ```
-   <EC2_PUBLIC_IP>  site1.test site2.test site3.test app.test
-   ```
+`db/schema.sql` contains `DROP TABLE IF EXISTS employees`. Review it before running. It is destructive to an existing table with that name; use only in a disposable lab or after taking a verified backup.
 
 ## Verification
 
-```bash
-curl -H "Host: site1.test" http://localhost     # Welcome to Site 1
-sudo ss -tlnp                                   # 3306 and 8080 on 127.0.0.1 only
-sudo ufw status verbose                         # default deny incoming
-nc -zv -w 5 <EC2_PUBLIC_IP> 3306                # from outside: timed out
-sudo mysql -e "SHOW GRANTS FOR 'kemo'@'localhost';"
-```
+The lab verification included checking the Apache listener configuration, UFW status, database grants, and external reachability of the database port. Use the actual instance address and approved source IPs in local tests; do not publish public IPs or administrator IP allowlists.
+
+## Security Scope and Limitations
+
+This is a learning/demo application, not a production-ready public service. The committed PHP example does not include CSRF protection, authentication/authorization, rate limiting, or a production TLS configuration. Do not expose it to untrusted users without adding those controls and conducting a separate security review.
 
 ## Lessons Learned
 
-- **Defense in depth:** I protected the database and the backend with three
-  independent layers (AWS Security Group, UFW, and binding to 127.0.0.1).
-  I verified it from outside with `nc`: port 3306 timed out, and even inside
-  the server, the backend refused connections on the private IP.
-
-- **Keeping secrets out of the web root:** The PHP app talks to MySQL with a
-  password stored outside the DocumentRoot, readable only by `www-data` (640).
-  If PHP ever breaks, Apache cannot serve this file, and it is never pushed to Git.
-
-- **Never trust user input:** I blocked SQL Injection with prepared statements
-  and XSS with `htmlspecialchars()`, then attacked my own app to prove it:
-  both payloads were stored and shown as plain text.
-
-- **Least privilege, learned the hard way:** At first I gave the app user
-  `ALL PRIVILEGES` by mistake, and it was able to `DROP` the employees table.
-  I fixed it with `REVOKE`, kept only CRUD on `app_db`, and verified that
-  `DROP` and `CREATE` are now denied.
+- Defense in depth combines cloud firewall rules, host firewall rules, and service binding.
+- Prepared statements and output escaping address different classes of web vulnerabilities.
+- Database accounts should have only the permissions required by the application.
+- Runtime secrets should stay outside the web root and outside version control.
+- Test destructive database scripts only in an isolated environment.

@@ -1,6 +1,6 @@
 # Project 2 — MySQL Source/Replica Replication and Backup Automation
 
-**Status: Completed and mentor-reviewed.**
+**Status: Completed as part of practical DevOps training.**
 
 This file is a concise implementation reference. The project overview, architecture, validation, and lessons learned are documented in [README.md](../README.md).
 

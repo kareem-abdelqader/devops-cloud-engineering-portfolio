@@ -68,7 +68,7 @@ The JSON report script writes `replication-report.json`. The backup verifier wri
 - The backup verifier checks file existence, non-zero size, and modification time, and logs INFO/WARNING/ERROR outcomes. It does not inspect gzip integrity or restore a database.
 - Python 12 logging is intended to make the verifier's outcomes auditable.
 
-The learner reports completing the 12 exercises and reviewing the work with the mentor. Some repository files are sanitized/reference versions and may not be byte-for-byte identical to the original working copies.
+The 12 exercises were completed as part of practical DevOps training. Some repository files are sanitized/reference versions and may not be byte-for-byte identical to the original working copies.
 
 ## Dependencies
 

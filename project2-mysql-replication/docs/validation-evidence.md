@@ -55,7 +55,7 @@ Where a repository implementation uses mock data or a sanitized reference implem
 
 The project notes record a backup restored into a separate test database, `app_db_restore_test`, with the restored table and sample data inspected. The uploaded backup archive is retained as user-provided evidence in the conversation, not published in this repository.
 
-The Bash script in this repository is a sanitized reference template. It is not asserted to be byte-for-byte identical to the original script executed on the EC2 host.
+The uploaded backup archive was checked locally: the gzip integrity test passed, and a basic scan found no credential-like SQL clauses or embedded IP addresses. The archive itself is not published in this repository. The Bash script in this repository is a sanitized reference template. It is not asserted to be byte-for-byte identical to the original script executed on the EC2 host.
 
 ## 6. Security and publication boundaries
 

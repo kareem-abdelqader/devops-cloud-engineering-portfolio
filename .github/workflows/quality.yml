@@ -1,0 +1,49 @@
+name: Portfolio quality checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate Python, shell, and JSON
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Compile Python exercises
+        run: python -m compileall -q python
+
+      - name: Check Bash backup template syntax
+        run: bash -n project2-mysql-replication/scripts/mysql_backup.sh.example
+
+      - name: Validate example JSON
+        run: python -m json.tool python/replication-status.example.json > /dev/null
+
+      - name: Check whitespace errors
+        run: git diff --check
+
+  secrets:
+    name: Scan repository for exposed secrets
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out full history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run Gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

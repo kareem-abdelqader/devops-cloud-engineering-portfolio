@@ -1,6 +1,6 @@
 # Project 2 — MySQL Primary–Replica Replication & Backup Automation
 
-**Status: Completed · Mentor-reviewed**
+**Status: Completed · Practical training project**
 
 ## Overview
 

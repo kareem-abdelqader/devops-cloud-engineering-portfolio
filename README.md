@@ -71,6 +71,10 @@ devops-cloud-engineering-portfolio/
 └── README.md
 ```
 
+## Automated Quality Checks
+
+GitHub Actions validates Python syntax, runs unit tests, checks the Bash backup template, validates the sample JSON, checks whitespace errors, and scans repository history with Gitleaks. The latest run passed all checks.
+
 ## Security and Reproducibility
 
 See [SECURITY.md](SECURITY.md) for secret-handling and safe-use guidance. Configuration examples use placeholders; never commit live credentials, private keys, database dumps, or personal data. Environment-specific IP addresses and public endpoints are omitted from project documentation.

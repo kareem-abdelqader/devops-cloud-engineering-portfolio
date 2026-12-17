@@ -1,6 +1,6 @@
 # Project 1 — Secure LAMP Stack on AWS EC2
 
-**Status: Completed · Mentor-reviewed**
+**Status: Completed · Practical training project**
 
 A Linux web server lab on AWS EC2 hosting three static virtual hosts and a PHP employee application backed by MySQL. Apache serves public HTTP traffic and proxies the application to a backend listener bound to loopback.
 

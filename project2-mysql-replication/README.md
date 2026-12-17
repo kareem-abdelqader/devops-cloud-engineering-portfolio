@@ -4,7 +4,7 @@
 
 ## Overview
 
-This project implements a two-node MySQL replication environment and a PHP application that separates database writes from reads. It also adds scheduled database backups, restore verification, and Python-based audit tooling.
+This project implements a two-node MySQL replication environment and a PHP application that separates database writes from reads. It also includes scheduled database backups, restore verification, and Python-based audit tooling.
 
 The goal was to practice database reliability and operational DevOps workflows: configure replication, control database privileges, automate backups, verify recovery, and document failure behavior.
 
@@ -40,8 +40,8 @@ Cron (every 6 hours) -> Bash script -> mysqldump -> gzip
                                       -> backup log
 
 Python tooling:
-Backup verifier -> INFO / WARNING / ERROR audit log
-Backup reader   -> inspect compressed SQL dump (read-only)
+Python backup verifier -> INFO / WARNING / ERROR audit log
+JSON report + mock replication health exercise
 ```
 
 ## Architecture Diagram
@@ -54,17 +54,14 @@ Sanitized configuration examples: [Source](source/mysqld-replication.cnf), [Repl
 
 | Component | Role |
 |---|---|
-| `app-source` | Application host and MySQL Source |
-| `mysql-replica` | MySQL Replica |
+| Application host | Apache, PHP application, and MySQL Source |
+| Replica host | MySQL Replica |
 | PHP + Apache | Web application and request handling |
 | MySQL 8.4 | Database engine and asynchronous replication |
 | Bash + Cron | Scheduled backup automation |
-| Python 3 | Backup validation, audit logging, and SQL dump inspection |
+| Python 3 | Validation, JSON reporting, and audit logging |
 
-Private addresses used during the lab:
-- Source and Replica addresses are environment-specific private IPs; use your own private addresses when recreating the lab.
-
-These are lab addresses and may change if the instances are recreated.
+Environment-specific IP addresses, public endpoints, hostnames, and cloud identifiers are intentionally omitted.
 
 ## Key Implementation Details
 
@@ -75,6 +72,7 @@ These are lab addresses and may change if the instances are recreated.
 - Configured the Replica to pull binary log events from the Source.
 - Verified the IO and SQL replication threads and checked replication errors and lag.
 - Used a dedicated replication account with replication-specific privileges.
+- Enabled `read_only` and `super_read_only` on the Replica.
 
 Replication flow:
 
@@ -86,92 +84,77 @@ Replication is asynchronous, so a short replication lag can occur.
 
 ### 2. PHP read/write split
 
-The PHP application uses two PDO connections:
+The PHP application uses separate PDO connections:
 
 - Write connection: Source database for `INSERT`, `UPDATE`, and `DELETE`.
 - Read connection: Replica database for `SELECT`.
 
-This separates application writes from read traffic. The Replica is configured as read-only.
+This separates application writes from read traffic.
 
-**Known limitation:** automatic read fallback or failover is not implemented. During the Replica outage simulation, the application returned HTTP 500 when its read path could not connect to the Replica. This behavior was documented rather than presented as high availability.
+**Known limitation:** automatic read fallback or failover is not implemented. If the Replica is unavailable, the application's read path can fail. This behavior was observed and documented rather than presented as high availability.
 
 ### 3. Database permissions and security
 
 The lab uses separate database identities for separate responsibilities:
 
-| Account | Purpose | Access |
+| Account role | Purpose | Access |
 |---|---|---|
-| `kemo` | Application writes on Source | INSERT, UPDATE, DELETE, plus the required column-level SELECT permission |
-| `app_reader` | Application reads on Replica | SELECT only |
-| `repl` | Replication | Replication privilege on Source |
+| Application writer | Writes on Source | Required write operations only |
+| Application reader | Reads on Replica | SELECT only |
+| Replication account | Replication | Replication-specific privilege |
 
 Additional controls:
 - Replica configured with `read_only=ON` and `super_read_only=ON`.
-- MySQL communication uses private instance addresses.
-- Application configuration is stored outside the web document root.
+- MySQL communication restricted to the required private network paths.
+- Application configuration stored outside the web document root.
 - Backup directory and backup files use restrictive filesystem permissions.
-- Credentials and private keys are intentionally excluded from this repository.
+- Credentials, private keys, and real runtime configuration are excluded from this repository.
 
 ### 4. Automated backups
 
-A Bash script at `/usr/local/bin/mysql_backup.sh` performs:
-
-1. Database dump using `mysqldump`.
-2. Compression using `gzip`.
-3. File existence and non-zero-size checks.
-4. Gzip integrity validation.
-5. Retention cleanup for backups older than seven days.
-6. Logging of backup outcomes.
-
-Cron schedule:
+The lab's Bash backup workflow uses `mysqldump`, compression, validation, retention cleanup, and logging. The documented schedule runs every six hours:
 
 ```cron
 0 */6 * * * /usr/local/bin/mysql_backup.sh
 ```
 
-This schedules execution every six hours. The schedule is interpreted using the server's configured timezone.
+The schedule uses the server's configured timezone.
+
+The repository's `scripts/mysql_backup.sh.example` is a **sanitized reference template**. It is not claimed to be the exact original script installed on the EC2 host.
 
 ### 5. Restore verification
 
-A backup was restored into a separate test database named `app_db_restore_test`. The employees table and sample records were checked after restoration.
+The project notes record a restore into a separate test database named `app_db_restore_test`, followed by inspection of the restored table and sample data. The restore was isolated from the application database to avoid overwriting project data.
 
-The restore test was isolated from the application database to avoid overwriting live project data.
+### 6. Python exercises
 
-### 6. Python backup tooling
+The Python track was completed through Exercise 12 and reviewed with the mentor. It covers foundational scripting through operational backup verification and audit logging.
 
-The Python practice for this project includes:
+The repository includes:
+- Input validation and exception handling.
+- Linux inventory and system reporting.
+- File reading and log parsing.
+- Mock replication status evaluation.
+- JSON loading and report generation.
+- Backup file checks and structured audit logging.
 
-- Backup filename validation.
-- Backup file existence, size, and modification-time checks.
-- Structured logging with timestamps and severity levels.
-- Audit events recorded as `INFO`, `WARNING`, and `ERROR`.
-- Inspection of a compressed `.sql.gz` dump by decompressing and reading its SQL text without executing it.
+The mock replication-health utility evaluates sample status data; it does not query a live MySQL server. The backup verifier checks file-level properties and is not a database restore test.
 
-The backup reader is an inspection utility, not a SQL parser or database restore tool. Pattern-based extraction of SQL statements is suitable for learning and simple dumps, but is not a complete SQL grammar parser.
+See [Python Practice Track](../python/README.md).
 
 ## Validation and Evidence
 
-The project was reviewed and demonstrated to a mentor. The completed checks included:
+See [Validation Evidence](docs/validation-evidence.md) for a sanitized record of the terminal evidence supplied on 17 December 2026.
 
-- Replication health: IO thread and SQL thread running, no outstanding replication errors.
-- Data consistency: Source changes propagated to the Replica.
-- Application read/write split: browser-based write and read behavior verified.
-- Permissions: application reader restricted to SELECT; Replica protected as read-only.
-- Backup script: shell syntax checked and backup output validated.
-- Restore: backup restored into the separate test database and sample data inspected.
-- Python verifier: valid, missing, and empty-file cases tested.
-- Audit logging: INFO, WARNING, and ERROR events confirmed.
-- Failure simulation: Replica outage behavior observed and documented.
+The captured checks show:
+- MySQL service active on the Replica.
+- Replication IO and SQL threads both running, with no displayed replication errors.
+- Zero lag in the captured replication status.
+- Replica read-only protections enabled.
+- Matching employee row counts and aggregate data fingerprint on Source and Replica.
+- Apache active, PHP module available, and tested virtual hosts returning HTTP 200.
 
-The implementation and tests were demonstrated to the mentor. The current repository does not yet contain the original screenshots or all final executable Bash/Python/PHP artifacts. Those exact reviewed files should be added from the project workspace; do not substitute newly invented scripts or fabricated screenshots. Never add credentials, real backup archives, or personal data.
-
-## Published Automation and Python Examples
-
-- [Bash backup script template](scripts/mysql_backup.sh.example) — uses a protected MySQL option file, compression, validation, retention, and logging.
-- [Python backup verifier](../python/verify_backup.py) — file existence, size, modification time, and audit logging.
-- [Mock replication health check](../python/project2_replication_health.py) and [JSON report exercise](../python/project2_json_report.py).
-
-These are sanitized reference versions and should not be confused with the original scripts executed on the EC2 instances.
+Project notes also record backup/restore verification, Python test cases, and failure simulation. The evidence document distinguishes screenshot-confirmed results from project-session notes.
 
 ## Repository Contents
 
@@ -179,13 +162,18 @@ These are sanitized reference versions and should not be confused with the origi
 project2-mysql-replication/
 ├── README.md
 ├── docs/
-│   └── plan.md
+│   ├── architecture.svg
+│   ├── plan.md
+│   └── validation-evidence.md
+├── scripts/
+│   └── mysql_backup.sh.example
 └── source/
     ├── mysqld-replication.cnf
+    ├── mysqld-replica.example.cnf
     └── repl-user.example.sql
 ```
 
-The repository includes sanitized MySQL configuration examples, a Bash backup reference template, Python replication-status/JSON exercises, and a Python backup verifier with audit logging. These are portfolio-ready reference implementations; the original server-side Bash/PHP files and genuine terminal/browser screenshots are not included here. The lab itself was completed and mentor-reviewed; this remaining gap is about publishing the exact original evidence and files, not completing the lab.
+The public repository contains sanitized reference implementations and documentation. It does not contain live credentials, private keys, runtime configuration files, or real database dumps.
 
 ## Lessons Learned
 
@@ -202,4 +190,3 @@ The repository includes sanitized MySQL configuration examples, a Bash backup re
 - Add monitoring and alerting for replication lag and backup failures.
 - Add automated restore tests in an isolated environment.
 - Add CI checks for Python syntax, shell syntax, and secret scanning.
-- Add sanitized screenshots and architecture diagrams.

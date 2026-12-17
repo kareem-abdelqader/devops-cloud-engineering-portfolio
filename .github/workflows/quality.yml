@@ -25,6 +25,9 @@ jobs:
       - name: Compile Python exercises
         run: python -m compileall -q python
 
+      - name: Run Python unit tests
+        run: python -m unittest discover -s python -p 'test_*.py' -v
+
       - name: Check Bash backup template syntax
         run: bash -n project2-mysql-replication/scripts/mysql_backup.sh.example
 

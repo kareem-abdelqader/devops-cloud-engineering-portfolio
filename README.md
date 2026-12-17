@@ -2,13 +2,13 @@
 
 Hands-on infrastructure, Linux, cloud, automation, security, and database reliability projects.
 
-This portfolio highlights two completed, mentor-reviewed projects and a 12-exercise Python track. Project 2 is featured first because it demonstrates database reliability, replication, backup automation, and operational verification.
+This portfolio highlights two completed practical DevOps projects and a 12-exercise Python track. Project 2 is featured first because it demonstrates database reliability, replication, backup automation, and operational verification.
 
 ## ⭐ Featured Project — Project 2
 
 ### [MySQL Primary–Replica Replication & Backup Automation](project2-mysql-replication/)
 
-**Completed · Mentor-reviewed**
+**Completed · Practical training project**
 
 A two-node MySQL architecture with an application-layer read/write split, asynchronous replication, scheduled backups, restore verification, and Python audit tooling.
 
@@ -25,7 +25,7 @@ A two-node MySQL architecture with an application-layer read/write split, asynch
 
 ## Project 1 — Secure LAMP Stack on AWS EC2
 
-**Completed · Mentor-reviewed**
+**Completed · Practical training project**
 
 A secured Linux web application stack using Apache, PHP, and MySQL on AWS EC2.
 

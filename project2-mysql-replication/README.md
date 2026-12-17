@@ -184,9 +184,12 @@ The public repository contains sanitized reference implementations and documenta
 - Backup validation and audit logs provide operational evidence, but file existence and size alone do not prove that a dump can be restored.
 - Operational limitations should be documented honestly.
 
+## Automated Repository Checks
+
+GitHub Actions runs Python compilation and unit tests, Bash syntax validation, JSON validation, whitespace checks, and a Gitleaks scan of repository history. The latest workflow run completed successfully.
+
 ## Future Improvements
 
 - Add health-aware read fallback or a controlled failover design.
 - Add monitoring and alerting for replication lag and backup failures.
 - Add automated restore tests in an isolated environment.
-- Add CI checks for Python syntax, shell syntax, and secret scanning.
